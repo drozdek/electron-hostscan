@@ -91,7 +91,7 @@ $(() => {
             };
 
             await Promise.all(Array.from({ length: 8 }, worker));
-            $msg.text(` ${address} - ${results.length} results of completed scan.`);
+            $msg.text(` ${address} - ${results.length} results of the completed scan.`);
         }
         catch (error) {
             $msg.text(`Unable to scan host: ${error.message}`);
