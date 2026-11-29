@@ -5,17 +5,24 @@
 
 body {
   background-color: #cccccc;
-  font: italic small-caps normal 13px/150% Arial, Helvetica, sans-serif;
+  font: small-caps normal 14px/150% Arial, Helvetica, sans-serif;
+  overflow: hidden;
+  padding: 0px 12px;
 }
 
-input {
-  /*display: block;*/
-  /*border: 3px solid red;*/
+#ip_addr {
+  width: 200px;
+  height: 2em;
+  border-radius: 5px;
+  text-align: center;
+  margin-right: 10px;
 }
 
-input[type=text] {
-  height: 15px;
-  width: 150px
+input[type=submit]{
+  border-radius: 5px;
+  width: 70px;
+  height: 2em;
+  background-color: transparent;
 }
 
 .result_port-open {
@@ -24,4 +31,9 @@ input[type=text] {
 
 .result_port-error {
   color: var(--result_port-error)
+}
+
+#scan-result {
+  height: 80px;
+  overflow-x: auto;
 }
