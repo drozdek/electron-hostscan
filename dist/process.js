@@ -3,6 +3,7 @@ const net = require('net');
 const app = require('electron');
 const dns = require('dns');
 const util = require('util');
+
 $(() => {
     /**
      * HostScanner
@@ -12,7 +13,7 @@ $(() => {
     function HostScanner() { }
     ;
     // obj ERROR to hold error responses
-    let ERROR = {}, $msg = $('#msg'), $scanResult = $('#scan-result'), $scanResultFailed = $('#scan-result-failed'), $ipAddr = $('#ip_addr');
+    let ERROR = {}, $msg = $('#msg'), $scanResult = $('#scan-result'), $scanResultFailed = $('#scan-result-failed'), $ipAddr = $('#ip_addr'), results = [];
     $('body').on('click', 'input[type=submit]', (e) => {
         $scanResult.empty();
         $scanResultFailed.empty();
@@ -64,12 +65,14 @@ $(() => {
             $msg.text(`Scanning ${address}...`);
             const ports = Array.from({ length: MAX_PORT_NO }, (_, index) => index + 1);
             let nextPort = 0;
+            results = [];
             const checkPort = (port) => new Promise((resolve) => {
                 const socket = new net.Socket();
                 const finish = (isOpen) => {
                     socket.destroy();
                     if (isOpen) {
                         $scanResult.addClass('result_port-open').append(`OPEN: ${port} <br />`);
+                        results.push(port);
                     }
                     resolve();
                 };
@@ -88,7 +91,7 @@ $(() => {
             };
 
             await Promise.all(Array.from({ length: 8 }, worker));
-            $msg.text(` ${address} - results of completed scan.`);
+            $msg.text(` ${address} - ${results.length} results of completed scan.`);
         }
         catch (error) {
             $msg.text(`Unable to scan host: ${error.message}`);
