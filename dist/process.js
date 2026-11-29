@@ -53,29 +53,45 @@ $(() => {
      * @method scanHost - performs a host scan
      *
      */
-    let scanHost = () => {
-        let ip = getIP($ipAddr.val());
-        $msg.text(`Scanning host ${$ipAddr.val()}...`);
-        let start = 1, end = 1000;
-        while (start <= end) {
-            ((port) => {
-                let p = start, s = new net.Socket();
-                s.connect(p, ip, () => {
-                    $scanResult.
-                        addClass('result_port-open').
-                        append(`OPEN: ${p} <br />`);
-                });
-                s.on('data', (data) => {
-                    $scanResult.
-                        append(`DATA: ${data}`);
-                });
-                s.on('error', (e) => {
-                    if (e === 'ECONNREFUSED') {
-                        return;
+    let scanHost = async () => {
+        const host = String($ipAddr.val() || '').trim();
+        const MAX_PORT_NO = 65535;
+        $msg.text(`Resolving ${host}...`);
+
+        try {
+            const { address } = await util.promisify(dns.lookup)(host);
+
+            $msg.text(`Scanning ${address}...`);
+            const ports = Array.from({ length: MAX_PORT_NO }, (_, index) => index + 1);
+            let nextPort = 0;
+            const checkPort = (port) => new Promise((resolve) => {
+                const socket = new net.Socket();
+                const finish = (isOpen) => {
+                    socket.destroy();
+                    if (isOpen) {
+                        $scanResult.addClass('result_port-open').append(`OPEN: ${port} <br />`);
                     }
-                });
-            })(start);
-            start++;
+                    resolve();
+                };
+
+                socket.setTimeout(100);
+                socket.once('connect', () => finish(true));
+                socket.once('timeout', () => finish(false));
+                socket.once('error', () => finish(false));
+                socket.connect(port, address);
+            });
+            const worker = async () => {
+                while (nextPort < ports.length) {
+                    const port = ports[nextPort++];
+                    await checkPort(port);
+                }
+            };
+
+            await Promise.all(Array.from({ length: 8 }, worker));
+            $msg.text('Localhost scan complete.');
+        }
+        catch (error) {
+            $msg.text(`Unable to scan host: ${error.message}`);
         }
     };
 });
