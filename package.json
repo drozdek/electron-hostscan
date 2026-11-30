@@ -9,7 +9,7 @@
     "ts-node": "^9.1.1"
   },
   "scripts": {
-    "scan": "electron ."
+    "hostscan": "electron ."
   },
   "keywords": [
     "scanhost",
